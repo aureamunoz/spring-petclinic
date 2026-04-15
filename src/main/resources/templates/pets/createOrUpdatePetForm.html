@@ -1,34 +1,25 @@
-<!DOCTYPE html>
-
-<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
-
-<body>
-
-  <h2>
-    <th:block th:if="${pet['new']}" th:text="#{new}">New </th:block>
-    <span th:text="#{pet}">Pet</span>
-  </h2>
-  <form th:object="${pet}" class="form-horizontal" method="post">
-    <input type="hidden" name="id" th:value="*{id}" />
+{#include layout}
+{#content}
+  <h2>{#if isNew}New {/if}Pet</h2>
+  <form class="form-horizontal" method="post">
     <div class="form-group has-feedback">
       <div class="form-group">
-        <label class="col-sm-2 control-label" th:text="#{owner}">Owner</label>
+        <label class="col-sm-2 control-label">Owner</label>
         <div class="col-sm-10">
-          <span th:text="${owner?.firstName + ' ' + owner?.lastName}" />
+          <span>{owner.firstName} {owner.lastName}</span>
         </div>
       </div>
-      <input th:replace="~{fragments/inputField :: input ('Name', 'name', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input ('Birth Date', 'birthDate', 'date')}" />
-      <input th:replace="~{fragments/selectField :: select ('Type', 'type', ${types})}" />
+      {#inputField label="Name" name="name" type="text" value=pet.name error=errors.get('name') /}
+      {#inputField label="Birth Date" name="birthDate" type="date" value=pet.birthDate error=errors.get('birthDate') /}
+      {#selectField label="Type" name="type" items=types selectedId=selectedTypeId error=errors.get('type') /}
     </div>
     <div class="form-group">
       <div class="col-sm-offset-2 col-sm-10">
-        <button th:with="text=${pet['new']} ? 'Add Pet' : 'Update Pet'" class="btn btn-primary" type="submit"
-          th:text="${text}">Add Pet</button>
+        <button class="btn btn-primary" type="submit">
+          {#if isNew}Add Pet{#else}Update Pet{/if}
+        </button>
       </div>
     </div>
   </form>
-
-</body>
-
-</html>
+{/content}
+{/include}

@@ -1,0 +1,10 @@
+<div class="form-group {#if error}has-error{/if}">
+  <label for="{name}" class="col-sm-2 control-label">{label}</label>
+  <div class="col-sm-10">
+    <input class="form-control" type="{type}" name="{name}" id="{name}" value="{value}" />
+    {#if error}
+    <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+    <span class="help-inline">{error}</span>
+    {/if}
+  </div>
+</div>
