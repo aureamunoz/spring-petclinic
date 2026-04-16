@@ -1,34 +1,52 @@
-<!DOCTYPE html>
-
-<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
-
-<body>
+{#include layout.html}
+{#body}
 
   <h2>
-    <th:block th:if="${pet['new']}" th:text="#{new}">New </th:block>
-    <span th:text="#{pet}">Pet</span>
+    {#if pet.isNew()}New {/if}Pet
   </h2>
-  <form th:object="${pet}" class="form-horizontal" method="post">
-    <input type="hidden" name="id" th:value="*{id}" />
+  <form class="form-horizontal" method="post">
+    <input type="hidden" name="id" value="{pet.id ?: ''}" />
     <div class="form-group has-feedback">
       <div class="form-group">
-        <label class="col-sm-2 control-label" th:text="#{owner}">Owner</label>
+        <label class="col-sm-2 control-label">Owner</label>
         <div class="col-sm-10">
-          <span th:text="${owner?.firstName + ' ' + owner?.lastName}" />
+          <span>{owner.firstName ?: ''} {owner.lastName ?: ''}</span>
         </div>
       </div>
-      <input th:replace="~{fragments/inputField :: input ('Name', 'name', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input ('Birth Date', 'birthDate', 'date')}" />
-      <input th:replace="~{fragments/selectField :: select ('Type', 'type', ${types})}" />
+      <div class="form-group{#if errors.get('name')} has-error{/if}">
+        <label for="name" class="col-sm-2 control-label">Name</label>
+        <div class="col-sm-10">
+          <input class="form-control" type="text" id="name" name="name" value="{pet.name ?: ''}" />
+          {#if errors.get('name')}<span class="help-inline">{errors.get('name')}</span>{/if}
+        </div>
+      </div>
+      <div class="form-group{#if errors.get('birthDate')} has-error{/if}">
+        <label for="birthDate" class="col-sm-2 control-label">Birth Date</label>
+        <div class="col-sm-10">
+          <input class="form-control" type="date" id="birthDate" name="birthDate" value="{pet.birthDate ?: ''}" />
+          {#if errors.get('birthDate')}<span class="help-inline">{errors.get('birthDate')}</span>{/if}
+        </div>
+      </div>
+      <div class="form-group{#if errors.get('type')} has-error{/if}">
+        <label for="type" class="col-sm-2 control-label">Type</label>
+        <div class="col-sm-10">
+          <select id="type" name="type">
+            {#for item in types}
+            <option value="{item.name}" {#if pet.type != null && pet.type.name == item.name}selected{/if}>{item.name}</option>
+            {/for}
+          </select>
+          {#if errors.get('type')}<span class="help-inline">{errors.get('type')}</span>{/if}
+        </div>
+      </div>
     </div>
     <div class="form-group">
       <div class="col-sm-offset-2 col-sm-10">
-        <button th:with="text=${pet['new']} ? 'Add Pet' : 'Update Pet'" class="btn btn-primary" type="submit"
-          th:text="${text}">Add Pet</button>
+        <button class="btn btn-primary" type="submit">
+          {#if pet.isNew()}Add Pet{#else}Update Pet{/if}
+        </button>
       </div>
     </div>
   </form>
 
-</body>
-
-</html>
+{/body}
+{/include}
