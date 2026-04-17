@@ -1,0 +1,14 @@
+<div class="form-group {error != null ? 'has-error' : ''}">
+  <label class="col-sm-2 control-label" for="{name}">{label}</label>
+  <div class="col-sm-10">
+    <select id="{name}" name="{name}">
+      {#for item in items}
+      <option value="{item.id}" {#if item.id == selectedId}selected{/if}>{item.name}</option>
+      {/for}
+    </select>
+    {#if error != null}
+    <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+    <span class="help-inline">{error}</span>
+    {/if}
+  </div>
+</div>

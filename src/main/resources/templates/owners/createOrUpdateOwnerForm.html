@@ -1,25 +1,19 @@
-<!DOCTYPE html>
-
-<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
-
-<body>
-
-  <h2 th:text="#{owner}">Owner</h2>
-  <form th:object="${owner}" class="form-horizontal" id="add-owner-form" method="post">
+{#include layout}
+{#body}
+  <h2>{#if isNew}New {/if}Owner</h2>
+  <form class="form-horizontal" id="add-owner-form" method="post">
     <div class="form-group has-feedback">
-      <input th:replace="~{fragments/inputField :: input (#{firstName}, 'firstName', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{lastName}, 'lastName', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{address}, 'address', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{city}, 'city', 'text')}" />
-      <input th:replace="~{fragments/inputField :: input (#{telephone}, 'telephone', 'text')}" />
+      {#inputField label="First Name" name="firstName" type="text" value=owner.firstName error=errors.get('firstName') /}
+      {#inputField label="Last Name" name="lastName" type="text" value=owner.lastName error=errors.get('lastName') /}
+      {#inputField label="Address" name="address" type="text" value=owner.address error=errors.get('address') /}
+      {#inputField label="City" name="city" type="text" value=owner.city error=errors.get('city') /}
+      {#inputField label="Telephone" name="telephone" type="text" value=owner.telephone error=errors.get('telephone') /}
     </div>
     <div class="form-group">
       <div class="col-sm-offset-2 col-sm-10">
-        <button th:with="text=${owner['new']} ? #{addOwner} : #{updateOwner}" class="btn btn-primary" type="submit"
-          th:text="${text}">Add Owner</button>
+        <button class="btn btn-primary" type="submit">{#if isNew}Add Owner{#else}Update Owner{/if}</button>
       </div>
     </div>
   </form>
-</body>
-
-</html>
+{/body}
+{/include}
