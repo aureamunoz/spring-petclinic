@@ -1,21 +1,20 @@
-<!DOCTYPE html>
+{#include layout}
+{#content}
 
-<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'error')}">
+  <img src="/resources/images/pets.png" />
+  <h2>{msg:somethingHappened}</h2>
 
-<body>
-  <img src="../static/resources/images/pets.png" th:src="@{/resources/images/pets.png}" />
-  <!-- Title: Something happened -->
-  <h2 th:text="#{somethingHappened}">Something happened...</h2>
-
-  <!-- Status-specific error message -->
-  <p th:switch="${status}">
-    <span th:case="404" th:text="#{error.404}">The requested page was not found.</span>
-    <span th:case="500" th:text="#{error.500}">An internal server error occurred.</span>
-    <span th:case="*" th:text="#{error.general}">An unexpected error occurred.</span>
+  <p>
+    {#if status == 404}
+      <span>{msg:error_404}</span>
+    {#else if status == 500}
+      <span>{msg:error_500}</span>
+    {#else}
+      <span>{msg:error_general}</span>
+    {/if}
   </p>
 
-  <!-- Exception message (for developers) -->
-  <p th:text="${message}">Exception message</p>
-</body>
+  <p>{message}</p>
 
-</html>
+{/content}
+{/include}
