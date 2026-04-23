@@ -1,0 +1,16 @@
+<div class="{errors.containsKey(name) ? 'form-group has-error' : 'form-group'}">
+  <label for="{name}" class="col-sm-2 control-label">{label}</label>
+  <div class="col-sm-10">
+    {#if type == 'date'}
+    <input class="form-control" type="date" id="{name}" name="{name}" value="{value}"/>
+    {#else}
+    <input class="form-control" type="text" id="{name}" name="{name}" value="{value}"/>
+    {/if}
+    {#if errors.containsKey(name)}
+    <span class="fa fa-remove form-control-feedback" aria-hidden="true"></span>
+    <span class="help-inline">{errors.get(name)}</span>
+    {#else}
+    <span class="fa fa-ok form-control-feedback" aria-hidden="true"></span>
+    {/if}
+  </div>
+</div>

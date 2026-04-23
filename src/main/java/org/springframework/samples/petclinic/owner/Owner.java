@@ -19,9 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import org.springframework.core.style.ToStringCreator;
 import org.springframework.samples.petclinic.model.Person;
-import org.springframework.util.Assert;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -31,8 +29,8 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * Simple JavaBean domain object representing an owner.
@@ -146,14 +144,8 @@ public class Owner extends Person {
 
 	@Override
 	public String toString() {
-		return new ToStringCreator(this).append("id", this.getId())
-			.append("new", this.isNew())
-			.append("lastName", this.getLastName())
-			.append("firstName", this.getFirstName())
-			.append("address", this.address)
-			.append("city", this.city)
-			.append("telephone", this.telephone)
-			.toString();
+		return "Owner [id=" + getId() + ", lastName=" + getLastName() + ", firstName=" + getFirstName() + ", address="
+				+ address + ", city=" + city + ", telephone=" + telephone + "]";
 	}
 
 	/**
@@ -162,13 +154,11 @@ public class Owner extends Person {
 	 * @param visit the visit to add, must not be {@literal null}.
 	 */
 	public void addVisit(Integer petId, Visit visit) {
-
-		Assert.notNull(petId, "Pet identifier must not be null!");
-		Assert.notNull(visit, "Visit must not be null!");
+		Objects.requireNonNull(petId, "Pet identifier must not be null!");
+		Objects.requireNonNull(visit, "Visit must not be null!");
 
 		Pet pet = getPet(petId);
-
-		Assert.notNull(pet, "Invalid Pet identifier!");
+		Objects.requireNonNull(pet, "Invalid Pet identifier!");
 
 		pet.addVisit(visit);
 	}

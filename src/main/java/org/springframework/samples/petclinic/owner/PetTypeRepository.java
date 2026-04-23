@@ -13,27 +13,28 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package org.springframework.samples.petclinic.owner;
+
+import io.quarkus.hibernate.orm.panache.PanacheRepositoryBase;
+import io.quarkus.panache.common.Sort;
+import jakarta.enterprise.context.ApplicationScoped;
 
 import java.util.List;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-
 /**
- * Repository class for <code>PetType</code> domain objects.
+ * Repository for {@link PetType} domain objects using Panache.
  *
  * @author Patrick Baumgartner
  */
-
-public interface PetTypeRepository extends JpaRepository<PetType, Integer> {
+@ApplicationScoped
+public class PetTypeRepository implements PanacheRepositoryBase<PetType, Integer> {
 
 	/**
-	 * Retrieve all {@link PetType}s from the data store.
-	 * @return a Collection of {@link PetType}s.
+	 * Retrieve all {@link PetType}s from the data store ordered by name.
+	 * @return a list of {@link PetType}s
 	 */
-	@Query("SELECT ptype FROM PetType ptype ORDER BY ptype.name")
-	List<PetType> findPetTypes();
+	public List<PetType> findPetTypes() {
+		return listAll(Sort.ascending("name"));
+	}
 
 }

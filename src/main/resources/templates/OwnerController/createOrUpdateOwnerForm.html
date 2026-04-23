@@ -1,0 +1,17 @@
+{#layout activeMenu="owners"}
+<h2>Owner</h2>
+<form class="form-horizontal" id="add-owner-form" method="post" action="{formAction}">
+  <div class="form-group has-feedback">
+    {#inputField name="firstName" label="First Name" type="text" value=owner.firstName errors=errors /}
+    {#inputField name="lastName" label="Last Name" type="text" value=owner.lastName errors=errors /}
+    {#inputField name="address" label="Address" type="text" value=owner.address errors=errors /}
+    {#inputField name="city" label="City" type="text" value=owner.city errors=errors /}
+    {#inputField name="telephone" label="Telephone" type="text" value=owner.telephone errors=errors /}
+  </div>
+  <div class="form-group">
+    <div class="col-sm-offset-2 col-sm-10">
+      <button class="btn btn-primary" type="submit">{submitText}</button>
+    </div>
+  </div>
+</form>
+{/layout}

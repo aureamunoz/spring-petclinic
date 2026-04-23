@@ -15,20 +15,27 @@
  */
 package org.springframework.samples.petclinic.owner;
 
+import io.quarkus.qute.CheckedTemplate;
+import io.quarkus.qute.TemplateInstance;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.NotFoundException;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+
+import java.net.URI;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Optional;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.WebDataBinder;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.InitBinder;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-
-import jakarta.validation.Valid;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * @author Juergen Hoeller
@@ -38,67 +45,78 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
  * @author Dave Syer
  * @author Wick Dynex
  */
-@Controller
-class VisitController {
+@ApplicationScoped
+@Path("/")
+public class VisitController {
 
-	private final OwnerRepository owners;
+	@Inject
+	OwnerRepository owners;
 
-	public VisitController(OwnerRepository owners) {
-		this.owners = owners;
+	@CheckedTemplate(requireTypeSafeExpressions = false)
+	static class Templates {
+
+		static native TemplateInstance createOrUpdateVisitForm(Owner owner, Pet pet, Visit visit,
+				Map<String, String> errors);
+
 	}
 
-	@InitBinder
-	public void setAllowedFields(WebDataBinder dataBinder) {
-		dataBinder.setDisallowedFields("id");
-	}
-
-	/**
-	 * Called before each and every @RequestMapping annotated method. 2 goals: - Make sure
-	 * we always have fresh data - Since we do not use the session scope, make sure that
-	 * Pet object always has an id (Even though id is not part of the form fields)
-	 * @param petId
-	 * @return Pet
-	 */
-	@ModelAttribute("visit")
-	public Visit loadPetWithVisit(@PathVariable("ownerId") int ownerId, @PathVariable("petId") int petId,
-			Map<String, Object> model) {
-		Optional<Owner> optionalOwner = owners.findById(ownerId);
-		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
-				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
-
+	@GET
+	@Path("/owners/{ownerId}/pets/{petId}/visits/new")
+	@Produces(MediaType.TEXT_HTML)
+	public TemplateInstance initNewVisitForm(@PathParam("ownerId") int ownerId,
+			@PathParam("petId") int petId) {
+		Owner owner = loadOwner(ownerId);
 		Pet pet = owner.getPet(petId);
-		if (pet == null) {
-			throw new IllegalArgumentException(
-					"Pet with id " + petId + " not found for owner with id " + ownerId + ".");
-		}
-		model.put("pet", pet);
-		model.put("owner", owner);
+		if (pet == null)
+			throw new NotFoundException("Pet not found with id: " + petId);
+		return Templates.createOrUpdateVisitForm(owner, pet, new Visit(), Map.of());
+	}
+
+	@POST
+	@Path("/owners/{ownerId}/pets/{petId}/visits/new")
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+	@Produces(MediaType.TEXT_HTML)
+	@Transactional
+	public Object processNewVisitForm(@PathParam("ownerId") int ownerId, @PathParam("petId") int petId,
+			@FormParam("date") String dateStr, @FormParam("description") String description) {
+
+		Owner owner = loadOwner(ownerId);
+		Pet pet = owner.getPet(petId);
+		if (pet == null)
+			throw new NotFoundException("Pet not found with id: " + petId);
 
 		Visit visit = new Visit();
-		pet.addVisit(visit);
-		return visit;
-	}
+		visit.setDate(parseDateOrToday(dateStr));
+		visit.setDescription(description);
 
-	// Spring MVC calls method loadPetWithVisit(...) before initNewVisitForm is
-	// called
-	@GetMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String initNewVisitForm() {
-		return "pets/createOrUpdateVisitForm";
-	}
+		Map<String, String> errors = new LinkedHashMap<>();
+		if (description == null || description.isBlank()) {
+			errors.put("description", "required");
+		}
 
-	// Spring MVC calls method loadPetWithVisit(...) before processNewVisitForm is
-	// called
-	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
-	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
-			BindingResult result, RedirectAttributes redirectAttributes) {
-		if (result.hasErrors()) {
-			return "pets/createOrUpdateVisitForm";
+		if (!errors.isEmpty()) {
+			return Templates.createOrUpdateVisitForm(owner, pet, visit, errors);
 		}
 
 		owner.addVisit(petId, visit);
-		this.owners.save(owner);
-		redirectAttributes.addFlashAttribute("message", "Your visit has been booked");
-		return "redirect:/owners/{ownerId}";
+		owners.persist(owner);
+		return Response.seeOther(URI.create("/owners/" + ownerId)).build();
+	}
+
+	private Owner loadOwner(int ownerId) {
+		return owners.findByIdOptional(ownerId)
+			.orElseThrow(() -> new NotFoundException("Owner not found with id: " + ownerId));
+	}
+
+	private LocalDate parseDateOrToday(String dateStr) {
+		if (dateStr == null || dateStr.isBlank())
+			return LocalDate.now();
+		try {
+			return LocalDate.parse(dateStr);
+		}
+		catch (DateTimeParseException e) {
+			return LocalDate.now();
+		}
 	}
 
 }
